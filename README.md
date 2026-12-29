@@ -5,6 +5,8 @@ Et 3D-spil på dansk til mellemtrinnet. Eleverne kører Mars-roveren Curiosity r
 ## Filer
 
 - `index.html` er hele spillet i én fil. 3D-motoren og skrifttyperne ligger inde i filen, så siden henter ikke noget fra andre servere.
+- `laerer/` har plakaterne (PDF) og 3D-blokkene (ZIP), som der linkes til under "Til læreren" i spillet.
+- `vaerktoej/lav-materialer.py` laver plakater og 3D-blokke ud fra tallene i `index.html`. Kør den igen, hvis et materiale bliver ændret.
 - `.nojekyll` får GitHub Pages til at vise filerne, præcis som de er.
 
 Spillet kan også køre uden internet: Hent `index.html`, og åbn den i en browser.

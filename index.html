@@ -237,6 +237,7 @@ a{color:var(--plasma)}
 .btn.primary:disabled{background:rgba(227,166,52,.2);color:rgba(243,231,218,.5)}
 .btn.ghost{background:transparent;border-color:var(--line-strong);color:var(--text)}
 .btn.ghost:hover{background:rgba(243,231,218,.08)}
+.modal a.btn{color:var(--text);text-decoration:none}
 .btn.small{min-height:36px;padding:0 12px;font-size:14px}
 .btn.big{min-height:54px;font-size:18px;padding:0 28px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -2197,7 +2198,7 @@ function fpSvg(comp, mine, small) {
   const W = big ? 320 : 160, H = big ? 78 : 58, base = H - (big ? 17 : 14), top = 4, n = FP_ELS.length, gap = big ? 10 : 5;
   const bw = (W - gap * (n - 1)) / n, fill = mine ? '#e3a634' : '#a3d3ff', fs = big ? 12 : 10;
   const label = FP_ELS.filter((e) => (comp[e] || 0) >= 0.15).map((e) => `${fpWord(comp[e])} ${ELEMENTS[e].name.toLowerCase()}`).join(', ');
-  let s = `<svg class="fp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mine ? 'Din måling' : 'Fingeraftryk'}: ${label}">`;
+  let s = `<svg class="fp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mine ? 'Din måling' : 'Profil'}: ${label}">`;
   s += `<line x1="0" y1="${base + 0.5}" x2="${W}" y2="${base + 0.5}" stroke="#6b5a4e" stroke-width="1"/>`;
   FP_ELS.forEach((e, i) => {
     const h = Math.max(1.5, clamp(comp[e] || 0, 0, 1) * (base - top)), x = i * (bw + gap);
@@ -2210,7 +2211,7 @@ function fpHint(t, comp) {
   const L = FP_LETTERS[cc.fpOrder.indexOf(t)], ref = TYPES[t].comp;
   let best = FP_ELS[0], bd = -1;
   for (const e of FP_ELS) { const d = Math.abs((ref[e] || 0) - (comp[e] || 0)); if (d > bd) { bd = d; best = e; } }
-  return `Ikke det. Se på ${ELEMENTS[best].name.toLowerCase()} (${best}): Fingeraftryk ${L} har ${fpWord(ref[best] || 0)}, men din sten har ${fpWord(comp[best] || 0)}.`;
+  return `Ikke det. Se på ${ELEMENTS[best].name.toLowerCase()} (${best}): Profil ${L} har ${fpWord(ref[best] || 0)}, men din sten har ${fpWord(comp[best] || 0)}.`;
 }
 function guessCompare(guess, actual) {
   if (guess == null) return 'Du gættede ikke først. Nu ved du, hvordan den slags sten ser ud.';
@@ -2298,7 +2299,7 @@ function currentGuess() {
 function rackIdentifyClass() {
   const u = cc.rock.userData;
   return `${stepsHtml('identify')}
-  <div data-speak><h2>Find fingeraftrykket i lokalet</h2><p>Fingeraftryk fra seks kendte materialer hænger rundt i lokalet. Find det, der ligner din måling mest. Se efter, hvilke søjler der er høje, og hvilke der er lave. Skriv så navnet på stenen.</p></div>
+  <div data-speak><h2>Find profilen i lokalet</h2><p>Profiler af seks kendte materialer hænger rundt i lokalet. Find den, der ligner din måling mest. Se efter, hvilke søjler der er høje, og hvilke der er lave. Skriv så navnet på stenen.</p></div>
   ${sayBtn()}
   <div class="myfp"><span class="eyebrow">Din måling fra ${esc(u.name)}</span>${fpSvg(cc.comp, true)}</div>
   <div class="field"><label for="idIn">Hvilken sten ligner din måling mest?</label>
@@ -2319,7 +2320,7 @@ function submitClassId() {
   const inp = $('#idIn'); if (inp) cc.detText = inp.value;
   const t = matchRockName(cc.detText);
   if (!t) {
-    cc.lastFb = normWord(cc.detText).length < 2 ? 'Skriv navnet på stenen.' : 'Den sten kender spillet ikke. Skriv navnet, som det står på fingeraftrykket.';
+    cc.lastFb = normWord(cc.detText).length < 2 ? 'Skriv navnet på stenen.' : 'Den sten kender spillet ikke. Skriv navnet, som det står på profilen.';
     const fb = $('#idFb'); if (fb) fb.textContent = cc.lastFb;
     sfx.beep(); return;
   }
@@ -2459,7 +2460,7 @@ function rackRead() {
   return `${stepsHtml('read')}
   <div><span class="eyebrow">Spektrum fra ${esc(u.name)}</span><h2>Aflæs lyset fra gnisten</h2></div>
   <canvas id="spec" class="spec" role="img" aria-label="Spektrum med høje toppe for ${topList(cc.comp, 4).map((e) => ELEMENTS[e].name.toLowerCase()).join(', ')}"></canvas>
-  <div data-speak><p>Når laseren rammer, bliver lidt af stenen til en lysende gnist. Hvert grundstof sender lys ud i sine helt egne farver, ligesom et fingeraftryk. Jo højere en top er, jo mere er der af stoffet.</p></div>
+  <div data-speak><p>Når laseren rammer, bliver lidt af stenen til en lysende gnist. Hvert grundstof sender lys ud i sine helt egne farver. Jo højere en top er, jo mere er der af stoffet.</p></div>
   ${sayBtn()}
   <h3>Stenen indeholder</h3>
   <ul class="bars">${barsHtml(cc.comp)}</ul>
@@ -2472,10 +2473,10 @@ function rackIdentify() {
   const hintType = cc.tried.size >= 2 ? cc.rock.userData.type : null;
   const cards = cc.fpOrder.map((t, i) => {
     const cls = (cc.tried.has(t) ? 'tried' : '') + (t === hintType ? ' hint' : '');
-    return `<button type="button" class="card fp ${cls}" data-type="${t}" ${cc.tried.has(t) ? 'disabled' : ''}><span class="c-name">Fingeraftryk ${FP_LETTERS[i]}</span>${fpSvg(TYPES[t].comp, false)}<span class="c-chem">${FP_TEXT[t]}</span></button>`;
+    return `<button type="button" class="card fp ${cls}" data-type="${t}" ${cc.tried.has(t) ? 'disabled' : ''}><span class="c-name">Profil ${FP_LETTERS[i]}</span>${fpSvg(TYPES[t].comp, false)}<span class="c-chem">${FP_TEXT[t]}</span></button>`;
   }).join('');
   return `${stepsHtml('identify')}
-  <div data-speak><h2>Hvilket fingeraftryk passer?</h2><p>Nu bruger du kun målingen. Forskerne sammenligner spektret med fingeraftryk fra sten, de kender i forvejen. Find det fingeraftryk, der ligner din måling mest.</p></div>
+  <div data-speak><h2>Hvilken profil passer?</h2><p>Nu bruger du kun målingen. Forskerne sammenligner spektret med profiler af sten, de kender i forvejen. Find den profil, der ligner din måling mest.</p></div>
   ${sayBtn()}
   <div class="myfp"><span class="eyebrow">Din måling fra ${esc(cc.rock.userData.name)}</span>${fpSvg(cc.comp, true)}</div>
   <p class="fb" id="idFb" role="status" aria-live="polite">${esc(cc.lastFb || '')}</p>
@@ -2485,7 +2486,7 @@ function rackResult() {
   const u = cc.rock.userData, T = TYPES[u.type];
   return `${stepsHtml('result')}
   <div class="result"><img src="${THUMBS[u.type] || ''}" alt=""><div><span class="eyebrow">Bestemt ud fra målingen</span><h2>${esc(u.name)} er ${T.name.toLowerCase()}</h2></div></div>
-  <p class="cmp">Fingeraftryk ${FP_LETTERS[(cc.fpOrder || []).indexOf(u.type)] || ''} passede. ${esc(guessCompare(cc.guess, u.type))}</p>
+  <p class="cmp">Profil ${FP_LETTERS[(cc.fpOrder || []).indexOf(u.type)] || ''} passede. ${esc(guessCompare(cc.guess, u.type))}</p>
   <section class="clue" data-speak><span class="eyebrow">Spor om Mars' fortid</span><h3>${T.clueTitle}</h3><p>${T.clue}</p></section>
   ${sayBtn()}
   <div class="actions"><button type="button" class="btn primary" data-act="save">Gem i logbogen</button></div>`;
@@ -2729,7 +2730,7 @@ function openBriefing() {
       <li><span><b>Kør</b> hen til en sten med et mærke.</span></li>
       <li><span><b>Gæt</b> ud fra billedet, hvad stenen er.</span></li>
       <li><span><b>Skyd</b> med laseren, og aflæs lyset fra gnisten.</span></li>
-      <li><span>${state.classFp ? "<b>Bestem</b> stenen: Find fingeraftrykket i lokalet, der passer med målingen." : "<b>Bestem</b> stenen ud fra målingen, og find et spor om Mars' fortid."}</span></li>
+      <li><span>${state.classFp ? "<b>Bestem</b> stenen: Find den profil i lokalet, der passer med målingen." : "<b>Bestem</b> stenen ud fra målingen, og find et spor om Mars' fortid."}</span></li>
     </ol>
     <p>Find alle seks materialer. Så kan du svare på det store spørgsmål: <b>Har der været vand i Gale-krateret?</b></p></div>
     ${sayBtn()}
@@ -2748,7 +2749,7 @@ function openHelp() {
       <span><kbd>Esc</kbd></span><span>Luk eller gå et trin tilbage</span>
     </div>
     <h2>ChemCam trin for trin</h2>
-    <ul><li><b>Mål:</b> Kør inden for 7 meter af stenen, og vælg den.</li><li><b>Gæt:</b> Kig på billedet fra Mastcam, og gæt.</li><li><b>Fokus:</b> Stil teleskopet skarpt.</li><li><b>Skyd:</b> 30 laserskud. De første 5 fjerner støv.</li><li><b>Aflæs:</b> Toppene i spektret viser grundstofferne.</li><li><b>Bestem:</b> ${state.classFp ? 'Find det fingeraftryk i lokalet, der ligner din måling mest, og skriv stenens navn.' : 'Sammenlign din måling med fingeraftryk fra kendte sten.'} Her ser du ikke billedet.</li></ul>
+    <ul><li><b>Mål:</b> Kør inden for 7 meter af stenen, og vælg den.</li><li><b>Gæt:</b> Kig på billedet fra Mastcam, og gæt.</li><li><b>Fokus:</b> Stil teleskopet skarpt.</li><li><b>Skyd:</b> 30 laserskud. De første 5 fjerner støv.</li><li><b>Aflæs:</b> Toppene i spektret viser grundstofferne.</li><li><b>Bestem:</b> ${state.classFp ? 'Find den profil i lokalet, der ligner din måling mest, og skriv stenens navn.' : 'Sammenlign din måling med profiler af kendte sten.'} Her ser du ikke billedet.</li></ul>
     <h2>Live og Planlæg</h2>
     <p>I Live styrer du direkte. Det kan man kun i en simulator. I Planlæg bygger du en plan med kommandoer, sender den til Mars og venter på svar, ligesom forskerne gør.</p>
     <div class="actions"><button type="button" class="btn primary" data-close>Tilbage til Mars</button><button type="button" class="btn ghost" data-act="teacher">Til læreren</button>${state.found.size === N_TYPES ? '<button type="button" class="btn ghost" data-act="report">Missionsrapport</button>' : ''}<button type="button" class="btn ghost" data-act="restart">Ny mission</button></div>`);
@@ -2760,8 +2761,8 @@ function openTeacher(from) {
     ${classBoxHtml()}
     <h2>Det lærer eleverne</h2>
     <ul>
-      <li>Undersøgelse i fire trin: observation, gæt (hypotese), måling og konklusion. I Gæt ser eleverne kun billedet. I Bestem ser de kun målingen og sammenligner den med fingeraftryk fra kendte sten, ligesom forskerne sammenligner med referencemålinger.</li>
-      <li>At lys kan afsløre stoffer. Hvert grundstof har sit eget fingeraftryk i spektret.</li>
+      <li>Undersøgelse i fire trin: observation, gæt (hypotese), måling og konklusion. I Gæt ser eleverne kun billedet. I Bestem ser de kun målingen og sammenligner den med kemiske profiler af kendte sten, ligesom forskerne sammenligner med referencemålinger.</li>
+      <li>At lys kan afsløre stoffer. Hvert grundstof har sit eget mønster af linjer i spektret.</li>
       <li>At sten fortæller historie. Lersten og gips viser, at der engang var vand i Gale-krateret.</li>
       <li>Hvorfor man ikke kan fjernstyre en rover live, og hvordan man i stedet planlægger en række kommandoer. Planlæg minder om at programmere en LEGO SPIKE-rover: kør et antal meter, drej et antal grader.</li>
     </ul>
@@ -2786,7 +2787,7 @@ function openTeacher(from) {
       <section class="box"><h2>Det er forenklet</h2><ul>
         <li>Live-styring og live-video findes ikke. Forskerne sender en plan til roveren, typisk én gang pr. sol.</li>
         <li>Den rigtige rover er meget langsommere og kører højst ca. 200 meter på en dag.</li>
-        <li>Toppenes højde svarer ikke direkte til mængden. Forskerne bruger hele spektret, avancerede beregninger og mange kalibreringsmålinger. Fingeraftrykkene i spillet viser kun ni grundstoffer.</li>
+        <li>Toppenes højde svarer ikke direkte til mængden. Forskerne bruger hele spektret, avancerede beregninger og mange kalibreringsmålinger. Profilerne i spillet viser kun ni grundstoffer.</li>
         <li>Curiosity har ikke fundet is i Gale-krateret. Krateret ligger tæt på ækvator, og isen nær overfladen findes længere mod nord og syd.</li>
         <li>Kobbermalmen ligner malm fra Jorden. Klipperne i Gale-krateret har meget mindre kobber i sig.</li>
         <li>Stenene er typiske eksempler. Rigtige sten er mere blandede.</li>
@@ -2809,8 +2810,9 @@ function openTeacher(from) {
 function classBoxHtml() {
   const on = state.classFp;
   return `<section class="box classbox">
-      <div class="sw-row"><h2>Fingeraftryk i lokalet</h2><button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="Fingeraftryk i lokalet" data-act="classFp"><i></i><span>${on ? 'Til' : 'Fra'}</span></button></div>
-      <p>Hæng de seks fingeraftryk op rundt i lokalet som plakater eller 3D-print. Så viser Bestem-trinnet kun elevens egen måling. Eleven finder det fingeraftryk, der ligner mest, og skriver navnet på stenen.</p>
+      <div class="sw-row"><h2>Profiler i lokalet</h2><button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="Profiler i lokalet" data-act="classFp"><i></i><span>${on ? 'Til' : 'Fra'}</span></button></div>
+      <div class="actions"><a class="btn ghost small" href="https://rasmoney-ai.github.io/chemcam/laerer/chemcam-plakater.pdf" target="_blank" rel="noopener">Plakater (PDF)</a><a class="btn ghost small" href="https://rasmoney-ai.github.io/chemcam/laerer/chemcam-3d-blokke.zip" target="_blank" rel="noopener">3D-blokke (ZIP)</a></div>
+      <p>Hæng de seks profiler op rundt i lokalet som plakater eller 3D-print. Så viser Bestem-trinnet kun elevens egen måling. Eleven finder den profil, der ligner mest, og skriver navnet på stenen.</p>
       <p>Spillet siger ikke, om bestemmelsen er rigtig. Det viser, om gæt og bestemmelse peger på det samme, og spørger, hvad der afgjorde det. Logbogen gemmer målingen bag hver bestemmelse, så I kan tjekke bestemmelserne sammen bagefter.</p>
       <p class="fine">Indstillingen huskes på denne computer. Du kan også sætte <code>?klasse</code> efter adressen, så starter spillet altid sådan.</p>
     </section>`;
