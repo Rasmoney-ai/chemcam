@@ -320,6 +320,8 @@ div.cmp.diff{border-color:rgba(227,166,52,.45);background:rgba(227,166,52,.07)}
 .say{display:none;align-self:flex-start;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--muted);font-size:13px;font-weight:700}
 .say svg{width:16px;height:16px}
 body.tts .say{display:inline-flex;align-items:center}
+.say .off,body.saying .say .on{display:none}
+body.saying .say .off{display:inline}
 
 @media (max-width:760px){
   #rack{left:0;right:0;bottom:0;top:auto;width:auto;max-height:54%;border-radius:18px 18px 0 0;padding:14px var(--gutter) calc(16px + env(safe-area-inset-bottom,0px));border-left:0;border-right:0;border-bottom:0}
@@ -2033,6 +2035,7 @@ function toast(msg, kind = 'info', ms = 4200, tag = '') {
 function nag(msg) { const now = performance.now(); if (now - state.lastNag < 3500) return; state.lastNag = now; toast(msg, 'warn', 3200); }
 const modalRoot = $('#modalRoot'), modalEl = $('#modalRoot .modal');
 function openModal(id, html, opts = {}) {
+  stopSpeak();
   state.modal = id;
   modalEl.innerHTML = html + (opts.noClose ? '' : '<button type="button" class="tbtn icon close-x" data-close aria-label="Luk">×</button>');
   modalRoot.hidden = false; modalEl.scrollTop = 0;
@@ -2041,6 +2044,7 @@ function openModal(id, html, opts = {}) {
   if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
 }
 function closeModal() {
+  stopSpeak();
   modalRoot.hidden = true; state.modal = null;
   if (!state.started) openBriefing();
 }
@@ -2336,7 +2340,7 @@ const cc = {
 };
 const STEPS = [['target', 'Mål'], ['guess', 'Gæt'], ['focus', 'Fokus'], ['fire', 'Skyd'], ['read', 'Aflæs'], ['identify', 'Bestem']];
 const SAY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
-const sayBtn = () => `<button type="button" class="say">${SAY_ICON}Læs op</button>`;
+const sayBtn = () => `<button type="button" class="say">${SAY_ICON}<span class="on">Læs op</span><span class="off">Stop oplæsning</span></button>`;
 function isParked() { return cc.firing || (!!cc.step && cc.step !== 'target'); }
 function stepsHtml(cur) {
   const idx = cur === 'result' ? STEPS.length : STEPS.findIndex((s) => s[0] === cur);
@@ -2359,6 +2363,7 @@ function nextTarget() {
   selectRock(pool[(i + 1) % pool.length]);
 }
 function openRack(step) {
+  stopSpeak();
   cc.step = step;
   if (['read', 'identify', 'result'].includes(step) && cc.rock && cam.mode !== 'rmi') setCam('rmi');
   if (step === 'identify' && !cc.fpOrder) cc.fpOrder = shuffled(TYPE_ORDER);
@@ -2369,6 +2374,7 @@ function openRack(step) {
   placeDriveAboveSheet();
 }
 function closeRack() {
+  stopSpeak();
   cc.step = null; cc.rock = null; cc.firing = false; cc.auto = false; cc.forPlan = false;
   rover.aim = null; state.selected = null; ringU.uTargetR.value = 0;
   rackEl.hidden = true; app.classList.remove('rack-open', 'parked', 'data-only');
@@ -2818,6 +2824,7 @@ function classBoxHtml() {
     </section>`;
 }
 function speakFrom(b) {
+  if (saying) { stopSpeak(); return; }
   const src = b.closest('[data-speak]') || (b.previousElementSibling && b.previousElementSibling.matches('[data-speak]') ? b.previousElementSibling : null);
   if (src) speak(src.innerText);
 }
@@ -3142,9 +3149,22 @@ function pickVoice() {
   document.body.classList.toggle('tts', !!daVoice);
 }
 if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { /* old browsers */ } }
+let saying = null;
+function stopSpeak() {
+  if (!saying) return;
+  saying = null; document.body.classList.remove('saying');
+  try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+}
 function speak(text) {
   if (!daVoice) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').trim()); u.voice = daVoice; u.lang = daVoice.lang; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').trim());
+    u.voice = daVoice; u.lang = daVoice.lang; u.rate = 0.95;
+    u.onend = u.onerror = () => { if (saying === u) { saying = null; document.body.classList.remove('saying'); } };
+    saying = u; document.body.classList.add('saying');
+    speechSynthesis.speak(u);
+  } catch (e) { stopSpeak(); }
 }
 
 /* ================= mission flow ================= */
